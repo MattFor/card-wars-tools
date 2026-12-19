@@ -1,0 +1,12 @@
+# FILE<tab>perl regex<tab>literal replacement. Every line must match at least once.
+# Plugin wrappers whose Java side the port does not carry: no platform check may pass on Android.
+Assets/Scripts/Assembly-CSharp-firstpass/PlayGameServices.cs	RuntimePlatform\.Android\b	(RuntimePlatform)(-1)
+Assets/Scripts/Assembly-CSharp-firstpass/EtceteraAndroid.cs	RuntimePlatform\.Android\b	(RuntimePlatform)(-1)
+Assets/Scripts/Assembly-CSharp-firstpass/GPGTurnBasedMultiplayer.cs	RuntimePlatform\.Android\b	(RuntimePlatform)(-1)
+Assets/Scripts/Assembly-CSharp-firstpass/Upsight.cs	RuntimePlatform\.Android\b	(RuntimePlatform)(-1)
+Assets/Scripts/Assembly-CSharp-firstpass/GoogleIAB.cs	RuntimePlatform\.Android\b	(RuntimePlatform)(-1)
+Assets/Scripts/Assembly-CSharp/SLOTOmniture.cs	RuntimePlatform\.Android\b	(RuntimePlatform)(-1)
+Assets/Scripts/Assembly-CSharp-firstpass/OmnitureWrapper.cs	RuntimePlatform\.Android\b	(RuntimePlatform)(-1)
+# Bundled data files: read the copy that AndroidStreamingAssets extracts.
+Assets/Scripts/Assembly-CSharp/TFUtils.cs	return Application\.streamingAssetsPath;	return AndroidStreamingAssets.Root;
+Assets/Scripts/Assembly-CSharp/SessionManager.cs	Path\.Combine\(Application\.streamingAssetsPath, fname\)	Path.Combine(AndroidStreamingAssets.Root, fname)

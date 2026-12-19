@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# card-wars-android-build: build the community Card Wars port (shishkabob27/CardWars) as a 64-bit Android app.
+set -euo pipefail
+
+here=$(dirname "$(readlink -f "$0")")
+COMMIT=${CARD_WARS_COMMIT:-765982b055c0da2c21a8a4f9e27f8e827a7d4b54}
+SRC=${CARD_WARS_SRC:-$PWD/CardWars}
+UNITY=${UNITY_CLI:-unity}
+OUT=$(readlink -f "${1:-card-wars.apk}")
+export CARD_WARS_KEYSTORE=${CARD_WARS_KEYSTORE:-$(dirname "$SRC")/card-wars.jks}
+export CARD_WARS_KEYSTORE_PASS=${CARD_WARS_KEYSTORE_PASS:-android}
+export CARD_WARS_KEY_ALIAS=${CARD_WARS_KEY_ALIAS:-cardwars}
+
+usage() {
+    cat <<'USAGE'
+card-wars-android-build [OUT.apk]
+
+Builds the port at the commit this recipe was written for. Needs a clone of shishkabob27/CardWars
+(CARD_WARS_SRC, default ./CardWars), the Unity command-line tool (UNITY_CLI, default unity) with the
+editor version the project names and its Android modules, and a Unity licence.
+It resets the clone: changes in Assets, ProjectSettings and Packages are lost.
+
+CARD_WARS_COMMIT=ID           build a different commit of the port; an edit that no longer matches stops the build
+CARD_WARS_ABIS=arm64,x86_64   also build for an x86-64 emulator
+CARD_WARS_KEYSTORE=FILE       signing key, made on first use (KEYTOOL, default keytool); keep it: an update needs the same key
+CARD_WARS_DEVELOPMENT=1       development build (script debugging, fuller logs)
+USAGE
+}
+case ${1:-} in -h | --help)
+    usage
+    exit 0
+    ;;
+esac
+
+die() {
+    printf 'card-wars-android-build: %s\n' "$*" >&2
+    exit 1
+}
+
+[[ -d $SRC/.git ]] || die "no clone of the port in $SRC (set CARD_WARS_SRC)"
+command -v "$UNITY" >/dev/null || die "Unity command-line tool not found (set UNITY_CLI)"
+
+# a clean tree at the known commit; the Library cache is ignored by git and stays
+git -C "$SRC" checkout -q -f -B android "$COMMIT"
+git -C "$SRC" clean -q -fd -- Assets ProjectSettings Packages
+
+cp -R "$here/add/." "$SRC/"
+
+# edits.tsv: FILE <tab> perl regex <tab> literal replacement. Every line must match.
+while IFS=$'\t' read -r file re rep; do
+    [[ -z $file || $file == \#* ]] && continue
+    [[ -f $SRC/$file ]] || die "edit names a missing file: $file"
+    if ! RE=$re REP=$rep perl -0pi -e '$n += s/$ENV{RE}/$ENV{REP}/gm; END { exit !$n }' "$SRC/$file"; then
+        die "edit no longer matches in $file: $re"
+    fi
+done <"$here/edits.tsv"
+
+if [[ ! -f $CARD_WARS_KEYSTORE ]]; then
+    "${KEYTOOL:-keytool}" -genkeypair -keystore "$CARD_WARS_KEYSTORE" -alias "$CARD_WARS_KEY_ALIAS" -keyalg RSA -keysize 2048 \
+        -validity 36500 -storepass "$CARD_WARS_KEYSTORE_PASS" -keypass "$CARD_WARS_KEYSTORE_PASS" \
+        -dname CN=card-wars >/dev/null
+fi
+
+log=$(dirname "$OUT")/card-wars-android-build.log
+"$UNITY" build --target Android --execute-method AndroidBuild.Build -o "$OUT" --log-file "$log" \
+    --no-tail "$SRC" || die "the build failed, see $log"
+[[ -s $OUT ]] || die "Unity reported success but wrote no $OUT, see $log"
+printf '%s\n' "$OUT"

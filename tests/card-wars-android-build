@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# The Android recipe applies every edit to a clean clone, and stops at an edit that matches nothing.
+set -euo pipefail
+
+src=$(cd "$(dirname "$0")/.." && pwd)/android
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+fail() {
+    echo "FAIL: $*" >&2
+    exit 1
+}
+
+# a copy of the recipe with one edit, beside stand-ins for the clone and for Unity
+mkdir -p "$tmp/recipe/add/Assets" "$tmp/CardWars/Assets"
+cp "$src/card-wars-android-build" "$tmp/recipe/"
+echo added >"$tmp/recipe/add/Assets/New.cs"
+printf 'Assets/A.cs\tPlatform\\.Android\\b\tNone\n' >"$tmp/recipe/edits.tsv"
+echo 'if (p == Platform.Android) x(); // Platform.Android' >"$tmp/CardWars/Assets/A.cs"
+git -C "$tmp/CardWars" init -q
+git -C "$tmp/CardWars" add -A
+git -C "$tmp/CardWars" -c user.name=test -c user.email=test@example.com commit -q -m base
+cat >"$tmp/unity" <<'END'
+#!/bin/sh
+# stands in for Unity: writes the file that -o names
+while [ $# -gt 1 ]; do
+    if [ "$1" = -o ]; then echo package >"$2"; fi
+    shift
+done
+END
+chmod +x "$tmp/unity"
+# a key that exists is kept, so the test needs no keytool
+touch "$tmp/card-wars.jks"
+export CARD_WARS_SRC=$tmp/CardWars CARD_WARS_COMMIT=HEAD UNITY_CLI=$tmp/unity CARD_WARS_KEYSTORE=$tmp/card-wars.jks
+build=$tmp/recipe/card-wars-android-build
+
+[[ $("$build" "$tmp/out.apk") == "$tmp/out.apk" && -s $tmp/out.apk ]] || fail 'no package'
+[[ $(<"$tmp/CardWars/Assets/A.cs") == 'if (p == None) x(); // None' ]] || fail 'the edit did not reach every match'
+[[ -f $tmp/CardWars/Assets/New.cs ]] || fail 'the added file is missing'
+# a second run must start from the clean commit, or its edit matches nothing
+"$build" "$tmp/out.apk" >/dev/null || fail 'a second run failed'
+printf 'Assets/A.cs\tNoSuchText\tx\n' >"$tmp/recipe/edits.tsv"
+if "$build" "$tmp/out.apk" 2>/dev/null; then fail 'took an edit that matches nothing'; fi
+echo ok

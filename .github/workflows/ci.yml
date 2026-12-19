@@ -29,8 +29,8 @@ jobs:
       - name: Shell
         run: |
           sh -n install
-          shellcheck install bin/* tests/*
-          shfmt -d -i 4 -ci -bn install bin/* tests/*
+          shellcheck install bin/* tests/* android/card-wars-android-build
+          shfmt -d -i 4 -ci -bn install bin/* tests/* android/card-wars-android-build
 
       - name: Prettier
         run: npx --yes prettier@3.9.6 --check .
@@ -40,6 +40,7 @@ jobs:
           ./install --help >/dev/null
           bin/card-wars -h >/dev/null
           tests/card-wars
+          tests/card-wars-android-build
           tmp=$(mktemp -d)
           HOME="$tmp" ./install >/dev/null
           test -x "$tmp/.local/bin/card-wars"
