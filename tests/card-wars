@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# The launcher starts the program in CARD_WARS_DIR with its arguments, and refuses a folder without it.
+set -euo pipefail
+
+cw=$(cd "$(dirname "$0")/.." && pwd)/bin/card-wars
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+fail() {
+    echo "FAIL: $*" >&2
+    exit 1
+}
+
+export CARD_WARS_DIR=$tmp/game
+if "$cw" 2>/dev/null; then fail 'started with no game folder'; fi
+mkdir "$CARD_WARS_DIR"
+# stands in for the game: prints its folder and its arguments
+cat >"$CARD_WARS_DIR/CardWars.x86_64" <<'END'
+#!/bin/sh
+echo "$PWD" "$@"
+END
+chmod +x "$CARD_WARS_DIR/CardWars.x86_64"
+[[ $("$cw" -screen-fullscreen 0) == "$CARD_WARS_DIR -screen-fullscreen 0" ]] || fail 'wrong folder or arguments'
+echo ok

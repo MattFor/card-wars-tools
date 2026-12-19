@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# card-wars: start the native Linux build of the community Card Wars port.
+set -euo pipefail
+
+dir=${CARD_WARS_DIR:-$HOME/games/card-wars/CardWars}
+case ${1:-} in
+    -h | --help)
+        cat <<'EOF'
+card-wars [UNITY ARGS]   start Card Wars (for a window: -screen-fullscreen 0)
+card-wars -h
+
+The game folder is ~/games/card-wars/CardWars, or CARD_WARS_DIR.
+Saves: ~/.config/unity3d/shishkabob/Card Wars.
+EOF
+        exit 0
+        ;;
+esac
+if [[ ! -x $dir/CardWars.x86_64 ]]; then
+    printf 'card-wars: no CardWars.x86_64 in %s\n' "$dir" >&2
+    exit 1
+fi
+cd "$dir"
+exec ./CardWars.x86_64 "$@"
