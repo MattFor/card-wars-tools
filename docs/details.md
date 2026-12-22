@@ -50,21 +50,44 @@ adb install card-wars.apk
 | `CARD_WARS_ABIS`        | `arm64`          | `arm64,x86_64` also builds for an x86-64 emulator             |
 | `CARD_WARS_KEYSTORE`    | beside the clone | the signing key; the script makes it on first use (`KEYTOOL`) |
 | `CARD_WARS_DEVELOPMENT` | not set          | `1` makes a development build with fuller logs                |
+| `EDITION_VERSION`       | newest release   | the version after `MattFor Edition` in the settings           |
 
 Keep the signing key. Android installs an update only when it has the same signature; without the key you must remove the app, and that deletes its progress.
 
 ### What the recipe changes
 
-- `android/edits.tsv` holds nine one-line edits. Seven switch off wrappers of Java plugins that the port does not carry: Play Games, the store and analytics.
+- `android/edits.tsv` holds one-line edits. Seven switch off wrappers of Java plugins that the port does not carry: Play Games, the store and analytics.
 - Two edits and `AndroidStreamingAssets.cs` make the game copy its data files out of the package at first start. The game reads them as plain files.
-- `AndroidBuild.cs` sets IL2CPP, 64-bit ARM, minimal code stripping and your signing key.
+- Eight edits and `PlayerNameScreen.cs` add the name screen. The start screen then shows the name that you chose, also with no connection.
+- One edit makes the settings of the game show `MattFor Edition` and the version of this project after the version of the game.
+- `save-kit.androidlib` adds the save backup.
+- `AndroidBuild.cs` sets Android 8 as the oldest version, IL2CPP, 64-bit ARM, minimal code stripping, the version code and your signing key.
 - An edit that matches nothing stops the build. This happens when the port changed the line.
+
+### Change your name
+
+1. Open the options, then **Settings**, then **Change Name**.
+2. Type a name of 3 to 20 characters and tap **Save**. Closing the keyboard does not save it.
+
+This needs a network connection, because the server refuses a name that another player has. Your deck, trophies and progress stay.
+
+### Back up your save
+
+1. Hold the icon of the game and tap **Back up save**. Choose a folder.
+2. To put a save back, hold the icon and tap **Restore save**. Choose the file.
+
+The backup holds your progress, settings, name and account. A restored save replaces the save on the server the next time that you play online. Your multiplayer name, deck and trophies on the server stay as they are.
+
+> [!WARNING]
+> The backup holds the key to your account. A person who has the file can play as you.
 
 ### What is tested
 
 - An Android 11 emulator, with the x86-64 build of the same code: the terms dialog, the menu, the quest map and a battle with cards placed by touch. Progress stayed after a restart.
-- A Galaxy S24 Ultra with Android 17, with the ARM64 build: it installs, starts, loads its data and shows the terms dialog.
-- Not tested: the phone past the terms dialog, sound, a battle to its end, and the on-screen keyboard.
+- A Galaxy S24 Ultra with Android 17, with the ARM64 build: an update keeps the account and progress, the menu and the settings work, the on-screen keyboard types a name, and the game runs at 120 frames per second.
+- The name screen, in a Linux build of the same scripts with a local copy of the server: saving, each refusal, no connection, and a restart.
+- The save backup, on the same phone: after the app was cleared, a restore brought back the account and the progress, and the server accepted the account.
+- Not tested: sound and a battle to its end.
 - The first build took 10 minutes on a 16-core laptop, a later one 7 minutes.
 
-With a network connection the port talks to the server of its author, under a player id that it makes. The recipe does not change that.
+With a network connection the port talks to the server of its author, under a player id that it makes. The recipe does not change that. A name that you save goes to that server, and other players see it.

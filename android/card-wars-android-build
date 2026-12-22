@@ -24,6 +24,7 @@ CARD_WARS_COMMIT=ID           build a different commit of the port; an edit that
 CARD_WARS_ABIS=arm64,x86_64   also build for an x86-64 emulator
 CARD_WARS_KEYSTORE=FILE       signing key, made on first use (KEYTOOL, default keytool); keep it: an update needs the same key
 CARD_WARS_DEVELOPMENT=1       development build (script debugging, fuller logs)
+EDITION_VERSION=X.Y.Z         the version after "MattFor Edition" in the settings; default: the newest release in CHANGELOG.md
 USAGE
 }
 case ${1:-} in -h | --help)
@@ -39,12 +40,15 @@ die() {
 
 [[ -d $SRC/.git ]] || die "no clone of the port in $SRC (set CARD_WARS_SRC)"
 command -v "$UNITY" >/dev/null || die "Unity command-line tool not found (set UNITY_CLI)"
+EDITION_VERSION=${EDITION_VERSION:-$(sed -n '/^## \[\([0-9.]*\)\].*/{s//\1/p;q}' "$here/../CHANGELOG.md")}
+[[ $EDITION_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "EDITION_VERSION is not X.Y.Z: $EDITION_VERSION"
 
 # a clean tree at the known commit; the Library cache is ignored by git and stays
 git -C "$SRC" checkout -q -f -B android "$COMMIT"
 git -C "$SRC" clean -q -fd -- Assets ProjectSettings Packages
 
 cp -R "$here/add/." "$SRC/"
+echo "public static class Edition { public const string Version = \"$EDITION_VERSION\"; }" >"$SRC/Assets/Edition.cs"
 
 # edits.tsv: FILE <tab> perl regex <tab> literal replacement. Every line must match.
 while IFS=$'\t' read -r file re rep; do

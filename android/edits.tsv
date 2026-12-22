@@ -10,3 +10,14 @@ Assets/Scripts/Assembly-CSharp-firstpass/OmnitureWrapper.cs	RuntimePlatform\.And
 # Bundled data files: read the copy that AndroidStreamingAssets extracts.
 Assets/Scripts/Assembly-CSharp/TFUtils.cs	return Application\.streamingAssetsPath;	return AndroidStreamingAssets.Root;
 Assets/Scripts/Assembly-CSharp/SessionManager.cs	Path\.Combine\(Application\.streamingAssetsPath, fname\)	Path.Combine(AndroidStreamingAssets.Root, fname)
+# Player name: "Change Name" in the options, and the chosen name on the start screen.
+Assets/Scripts/Assembly-CSharp/OptionsScript.cs	//AccountTransferOptions\.Install\(this, AgeReset\);	TransferCodeScreen.AddNameButton(this, AgeReset);
+Assets/Scripts/Assembly-CSharp/TransferCodeScreen.cs	public class TransferCodeScreen	public partial class TransferCodeScreen
+Assets/Scripts/Assembly-CSharp/TransferCodeScreen.cs	onClick = OnEnter;	onClick = delegate { if (enterMode) OnEnter(); else SaveName(); };
+Assets/Scripts/Assembly-CSharp/TFServer.cs	private void OnRequestComplete\(	public static string LastErrorText; private void OnRequestComplete(
+Assets/Scripts/Assembly-CSharp/TFServer.cs	LogResponse\(response\.Text\);	LogResponse(LastErrorText = response.Text);
+Assets/Scripts/StartButtonAccountLabel.cs	void Start \(\) \{	void Update () {
+Assets/Scripts/StartButtonAccountLabel.cs	var PlayerName = PlayerInfoScript\.GetInstance\(\)\.GetPlayerCode\(\);	var info = PlayerInfoScript.GetInstance(); var PlayerName = string.IsNullOrEmpty(info.MPPlayerName) ? info.GetPlayerCode() : info.MPPlayerName;
+Assets/Scripts/Assembly-CSharp/TransferCodeScreen.cs	enterMode = true;	enterMode = true; input.maxChars = 12;
+# Who made this edition, and which release it is: the build script writes Edition.cs.
+Assets/Scripts/Assembly-CSharp/VersionNumber.cs	"Version: " \+ Application\.version;	"Version: " + Application.version + " - MattFor Edition v" + Edition.Version;

@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Android: **Change Name** in the settings of the game. The start screen shows your name in place of the account number.
+- Android: hold the icon of the game for **Back up save** and **Restore save**.
+- Android: the settings of the game show `MattFor Edition` and its version.
+
+### Changed
+
+- Android: the game needs Android 8 or newer.
+
 ## [1.0.0] - 21:48 CET 19-12-2026
 
 ### Added

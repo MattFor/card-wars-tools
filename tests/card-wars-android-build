@@ -13,6 +13,7 @@ fail() {
 # a copy of the recipe with one edit, beside stand-ins for the clone and for Unity
 mkdir -p "$tmp/recipe/add/Assets" "$tmp/CardWars/Assets"
 cp "$src/card-wars-android-build" "$tmp/recipe/"
+printf '## [Unreleased]\n\n## [1.2.0] - today\n\n## [1.0.0] - before\n' >"$tmp/CHANGELOG.md"
 echo added >"$tmp/recipe/add/Assets/New.cs"
 printf 'Assets/A.cs\tPlatform\\.Android\\b\tNone\n' >"$tmp/recipe/edits.tsv"
 echo 'if (p == Platform.Android) x(); // Platform.Android' >"$tmp/CardWars/Assets/A.cs"
@@ -36,6 +37,11 @@ build=$tmp/recipe/card-wars-android-build
 [[ $("$build" "$tmp/out.apk") == "$tmp/out.apk" && -s $tmp/out.apk ]] || fail 'no package'
 [[ $(<"$tmp/CardWars/Assets/A.cs") == 'if (p == None) x(); // None' ]] || fail 'the edit did not reach every match'
 [[ -f $tmp/CardWars/Assets/New.cs ]] || fail 'the added file is missing'
+# the edition version is the newest release of the changelog, or the one that the caller gives
+grep -q '"1\.2\.0"' "$tmp/CardWars/Assets/Edition.cs" || fail 'wrong default edition version'
+EDITION_VERSION=3.4.5 "$build" "$tmp/out.apk" >/dev/null
+grep -q '"3\.4\.5"' "$tmp/CardWars/Assets/Edition.cs" || fail 'EDITION_VERSION had no effect'
+if EDITION_VERSION='1"' "$build" "$tmp/out.apk" 2>/dev/null; then fail 'took a wrong EDITION_VERSION'; fi
 # a second run must start from the clean commit, or its edit matches nothing
 "$build" "$tmp/out.apk" >/dev/null || fail 'a second run failed'
 printf 'Assets/A.cs\tNoSuchText\tx\n' >"$tmp/recipe/edits.tsv"

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Not part of the save: the data files that the game and Unity unpack or download again. -->
+        <meta-data android:name="port.saves.skip" android:value="external/files/StreamingAssets,external/files/Contents,external/files/TmpContents,external/files/il2cpp,external/files/unity.ver,data/files/il2cpp,data/files/unity.ver" />
+        <provider android:name="port.saves.SaveStart" android:authorities="${applicationId}.saves.start" android:exported="false" android:initOrder="1000" />
+        <provider android:name="port.saves.SaveProvider" android:authorities="${applicationId}.saves" android:exported="true" android:permission="android.permission.DUMP" android:process=":saves" />
+        <activity android:name="port.saves.SaveActivity" android:exported="false" android:process=":saves" android:taskAffinity="${applicationId}.saves" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode|fontScale|locale|layoutDirection" />
+    </application>
+</manifest>
