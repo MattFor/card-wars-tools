@@ -21,3 +21,14 @@ Assets/Scripts/StartButtonAccountLabel.cs	var PlayerName = PlayerInfoScript\.Get
 Assets/Scripts/Assembly-CSharp/TransferCodeScreen.cs	enterMode = true;	enterMode = true; input.maxChars = 12;
 # Who made this edition, and which release it is: the build script writes Edition.cs.
 Assets/Scripts/Assembly-CSharp/VersionNumber.cs	"Version: " \+ Application\.version;	"Version: " + Application.version + " - MattFor Edition v" + Edition.Version;
+# Buttons and text keep a distance from the screen edges: ScreenEdges.cs.
+Assets/Scripts/Assembly-CSharp-firstpass/UIAnchor.cs	public bool runOnlyOnce;	public bool runOnlyOnce; [System.NonSerialized] public ScreenEdges.Keep keep;
+Assets/Scripts/Assembly-CSharp-firstpass/UIAnchor.cs	= uiCamera\.pixelRect;	= ScreenEdges.Inset(this, uiCamera.pixelRect);
+Assets/Scripts/Assembly-CSharp/SLOTUIAnchor.cs	= uiCamera\.pixelRect;	= ScreenEdges.Inset(this, uiCamera.pixelRect);
+Assets/Scripts/Assembly-CSharp/BusyIconCamera.cs	num2 = 0f;	num2 = ScreenEdges.Side;
+Assets/Scripts/Assembly-CSharp/BusyIconCamera.cs	num3 = 0f;	num3 = ScreenEdges.End;
+Assets/Scripts/Assembly-CSharp/CWCreatureHPBarFaceCam.cs	barBounds = SLOTGame	ScreenEdges.Enlarge(base.transform); barBounds = SLOTGame
+# The hero cards slid down a row on every visit: the old cards still took a place in the grid.
+Assets/Scripts/Assembly-CSharp/CWDeckHeroSelection.cs	Object\.Destroy\(item\.gameObject\);	item.gameObject.SetActive(false); Object.Destroy(item.gameObject);
+# The quest map stopped short of the edge of a screen that is longer than 16:9.
+Assets/Scripts/Assembly-CSharp/CWMapPan.cs	p\.x = Mathf\.Clamp\(p\.x, min\.x, max\.x\);	Camera view = GetComponent<Camera>(); float side = view.orthographicSize * Mathf.Max(0f, view.aspect - 16f / 9f); p.x = Mathf.Clamp(p.x, min.x + side, max.x - side);

@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Android: buttons, counters and text keep a distance from the screen edges and the camera cutout. A tap at the very edge still hits the button there.
+- Android: larger text for the player panel, the health of creatures and other small labels.
+
+### Fixed
+
+- Android: the quest map fills long screens, and the quest star banner leaves the screen completely.
+- Android: hero cards stay in the top row when you open **Choose Hero** again.
+
 ## [1.1.0] - 01:44 CET 22-12-2026
 
 ### Added

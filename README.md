@@ -5,7 +5,7 @@
 
 Launcher for the community port of Adventure Time: Card Wars on Linux, and a recipe that builds the port for Android.
 
-![The Card Wars window at the start of a battle: four landscape cards to place on the board](docs/images/card-wars-tools.png)
+![Four views of Card Wars: the start page, the map, a battle and the defend wheel](docs/images/showcase.png)
 
 ## Features
 

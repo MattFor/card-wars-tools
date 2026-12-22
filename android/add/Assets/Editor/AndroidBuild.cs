@@ -31,7 +31,7 @@ public static class AndroidBuild
 		// the save kit needs Android 8
 		PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
 		// Android refuses an update with a lower number; the port itself stays at 1
-		PlayerSettings.Android.bundleVersionCode = 3;
+		PlayerSettings.Android.bundleVersionCode = 4;
 		PlayerSettings.Android.useCustomKeystore = true;
 		PlayerSettings.Android.keystoreName = Env("CARD_WARS_KEYSTORE", "card-wars.jks");
 		PlayerSettings.Android.keystorePass = Env("CARD_WARS_KEYSTORE_PASS", "android");

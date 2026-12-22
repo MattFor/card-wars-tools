@@ -59,6 +59,8 @@ Keep the signing key. Android installs an update only when it has the same signa
 - `android/edits.tsv` holds one-line edits. Seven switch off wrappers of Java plugins that the port does not carry: Play Games, the store and analytics.
 - Two edits and `AndroidStreamingAssets.cs` make the game copy its data files out of the package at first start. The game reads them as plain files.
 - Eight edits and `PlayerNameScreen.cs` add the name screen. The start screen then shows the name that you chose, also with no connection.
+- Six edits and `ScreenEdges.cs` keep buttons, counters and text away from the screen edges: 44 dp at the sides, or the camera cutout when it is wider, and 14 dp at the top and bottom. Frames and scenery still reach the edge, and so do the touch areas of the buttons there. The class also enlarges small text.
+- One edit lets the quest map fill a screen that is longer than 16:9. Another keeps the hero cards in the top row.
 - One edit makes the settings of the game show `MattFor Edition` and the version of this project after the version of the game.
 - `save-kit.androidlib` adds the save backup.
 - `AndroidBuild.cs` sets Android 8 as the oldest version, IL2CPP, 64-bit ARM, minimal code stripping, the version code and your signing key.
@@ -86,8 +88,9 @@ The backup holds your progress, settings, name and account. A restored save repl
 - An Android 11 emulator, with the x86-64 build of the same code: the terms dialog, the menu, the quest map and a battle with cards placed by touch. Progress stayed after a restart.
 - A Galaxy S24 Ultra with Android 17, with the ARM64 build: an update keeps the account and progress, the menu and the settings work, the on-screen keyboard types a name, and the game runs at 120 frames per second.
 - The name screen, in a Linux build of the same scripts with a local copy of the server: saving, each refusal, no connection, and a restart.
+- The screen edges, in a Linux build of the same scripts at 3120x1440, 1560x720 and 1280x720: the menus, the deck pages, the quest map, a battle and its result.
 - The save backup, on the same phone: after the app was cleared, a restore brought back the account and the progress, and the server accepted the account.
-- Not tested: sound and a battle to its end.
+- Not tested: sound, and a battle played to its end by hand.
 - The first build took 10 minutes on a 16-core laptop, a later one 7 minutes.
 
 With a network connection the port talks to the server of its author, under a player id that it makes. The recipe does not change that. A name that you save goes to that server, and other players see it.
